@@ -346,6 +346,13 @@ type TransactionReceipt struct {
 	BlobGasUsed *eth.Uint64 `json:"blobGasUsed,omitzero,omitempty"`
 	// BlobGasPrice is the actual value per gas deducted from the sender's account for blob gas (EIP-4844).
 	BlobGasPrice *eth.Uint256 `json:"blobGasPrice,omitzero,omitempty"`
+
+	// L1Fee is the L1 data fee recorded on L2 receipts (OP-Stack and Morph).
+	L1Fee *eth.Uint256 `json:"l1Fee,omitzero,omitempty"`
+	// FeeRate is the oracle rate used by Morph to convert native gas cost into ERC-20 fee token units.
+	FeeRate *eth.Uint256 `json:"feeRate,omitzero,omitempty"`
+	// TokenScale is the scaling factor of the ERC-20 fee token on Morph receipts.
+	TokenScale *eth.Uint256 `json:"tokenScale,omitzero,omitempty"`
 }
 
 // Transaction retrieve from `eth_getBlockByXXX` methods.
@@ -412,6 +419,19 @@ type Transaction struct {
 	// AuthorizationList is the list of EIP-7702 set-code authorization tuples attached to this transaction, set when transaction is of SetCodeTx type (0x04)
 	AuthorizationList AuthorizationList `json:"authorizationList,omitzero,omitempty"`
 
+	// QueueIndex is the L1 message queue index on Morph L1MessageTx (type 0x7e) transactions.
+	QueueIndex *eth.Uint64 `json:"queueIndex,omitzero,omitempty"`
+	// Version is the payload version on MorphTx (type 0x7f) transactions (omitted for version 0).
+	Version *eth.Uint64 `json:"version,omitzero,omitempty"`
+	// FeeTokenID is the registered ERC-20 fee token identifier on MorphTx (type 0x7f) transactions (0 for native ETH).
+	FeeTokenID *eth.Uint64 `json:"feeTokenID,omitzero,omitempty"`
+	// FeeLimit is the maximum ERC-20 token amount authorized for fees on MorphTx (type 0x7f) transactions.
+	FeeLimit *eth.Uint256 `json:"feeLimit,omitzero,omitempty"`
+	// Reference is an optional 32-byte indexable key on MorphTx (type 0x7f, v1+) transactions.
+	Reference *eth.Hash `json:"reference,omitzero,omitempty"`
+	// Memo is an optional byte payload (up to 64 bytes) on MorphTx (type 0x7f, v1+) transactions.
+	Memo eth.Hex `json:"memo,omitzero,omitempty"`
+
 	// Type is the transaction's type
 	Type eth.TransactionType `json:"type"`
 }
@@ -470,6 +490,7 @@ type Block struct {
 	RequestsHash          *eth.Hash    `json:"requestsHash,omitzero,omitempty"`          // EIP-7685
 	BlockAccessListHash   *eth.Hash    `json:"blockAccessListHash,omitzero,omitempty"`   // EIP-7928
 	SlotNumber            *eth.Uint64  `json:"slotNumber,omitzero,omitempty"`            // EIP-7843
+	NextL1MsgIndex        *eth.Uint64  `json:"nextL1MsgIndex,omitzero,omitempty"`        // Morph
 }
 
 type Withdrawal struct {
