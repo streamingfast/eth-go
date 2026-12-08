@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 
+- `rpc.Block`, `rpc.Transaction` and `rpc.TransactionReceipt` now decode the optional Morph L2 JSON-RPC fields (`nextL1MsgIndex`; `queueIndex`, `version`, `feeTokenID`, `feeLimit`, `reference`, `memo`; `l1Fee`, `feeRate`, `tokenScale`). All are optional and left unset on other chains.
+
 - `rpc.MarshalJSONRPC` and `rpc.MarshalJSONRPCWithOpts` now accept `encoding/json/v2` and `encoding/json/jsontext` options, so callers can tune encoding without leaving the JSON-RPC rules behind, e.g. `rpc.MarshalJSONRPC(v, jsontext.WithIndent("  "))`.
 
 - `rpc.Marshalers(useNumericID bool)` exposes the JSON-RPC type-specific marshalers so callers can layer their own on top: `json.WithMarshalers(json.JoinMarshalers(mine, rpc.Marshalers(false)))`.

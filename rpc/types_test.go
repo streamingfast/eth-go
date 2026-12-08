@@ -6,6 +6,7 @@ import (
 	"reflect"
 	"testing"
 
+	"github.com/holiman/uint256"
 	"github.com/streamingfast/eth-go"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -304,3 +305,44 @@ func blockRefFromUnmarshal(t *testing.T) (*BlockRef, *BlockRef, *BlockRef) {
 
 	return latest, earliest, pending
 }
+
+func TestMorphRPCFields_UnmarshalJSON(t *testing.T) {
+	var blk Block
+	require.NoError(t, json.Unmarshal([]byte(`{"number":"0x1","nextL1MsgIndex":"0x2a"}`), &blk))
+	require.NotNil(t, blk.NextL1MsgIndex)
+	assert.Equal(t, eth.Uint64(0x2a), *blk.NextL1MsgIndex)
+
+	var l1Tx Transaction
+	require.NoError(t, json.Unmarshal([]byte(`{"type":"0x7e","queueIndex":"0x7"}`), &l1Tx))
+	require.NotNil(t, l1Tx.QueueIndex)
+	assert.Equal(t, eth.Uint64(7), *l1Tx.QueueIndex)
+
+	var morphTx Transaction
+	require.NoError(t, json.Unmarshal([]byte(`{
+		"type":"0x7f",
+		"version":"0x1",
+		"feeTokenID":"0x2",
+		"feeLimit":"0x3e8",
+		"reference":"0xabababababababababababababababababababababababababababababababab",
+		"memo":"0x68656c6c6f"
+	}`), &morphTx))
+	require.NotNil(t, morphTx.Version)
+	assert.Equal(t, eth.Uint64(1), *morphTx.Version)
+	require.NotNil(t, morphTx.FeeTokenID)
+	assert.Equal(t, eth.Uint64(2), *morphTx.FeeTokenID)
+	require.NotNil(t, morphTx.FeeLimit)
+	assert.Equal(t, uint64(1000), (*uint256.Int)(morphTx.FeeLimit).Uint64())
+	require.NotNil(t, morphTx.Reference)
+	assert.Equal(t, eth.MustNewHash("0xabababababababababababababababababababababababababababababababab"), *morphTx.Reference)
+	assert.Equal(t, []byte("hello"), []byte(morphTx.Memo))
+
+	var receipt TransactionReceipt
+	require.NoError(t, json.Unmarshal([]byte(`{"type":"0x7f","l1Fee":"0x64","feeRate":"0x1e8480","tokenScale":"0xf4240","logs":[]}`), &receipt))
+	require.NotNil(t, receipt.L1Fee)
+	assert.Equal(t, uint64(100), (*uint256.Int)(receipt.L1Fee).Uint64())
+	require.NotNil(t, receipt.FeeRate)
+	assert.Equal(t, uint64(2_000_000), (*uint256.Int)(receipt.FeeRate).Uint64())
+	require.NotNil(t, receipt.TokenScale)
+	assert.Equal(t, uint64(1_000_000), (*uint256.Int)(receipt.TokenScale).Uint64())
+}
+
